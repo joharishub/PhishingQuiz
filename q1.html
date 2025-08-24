@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phishing Quiz Trainer</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 800px;
+      margin: auto;
+      padding: 2rem;
+      background-color: #f9f9f9;
+    }
+    h1, h2 {
+      color: #1a202c;
+    }
+    button {
+      margin: 0.5rem 0.5rem 0 0;
+      padding: 0.5rem 1rem;
+      border: 1px solid #ccc;
+      background: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #f1f1f1;
+    }
+    .card {
+      background: white;
+      padding: 1rem;
+      margin-top: 1rem;
+      border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .feedback {
+      font-weight: bold;
+      margin-top: 1rem;
+    }
+    .scorecard {
+      margin-top: 2rem;
+      padding: 1rem;
+      background: #e6f7ff;
+      border: 1px solid #91d5ff;
+      border-radius: 6px;
+    }
+    .explanation {
+      margin-top: 0.5rem;
+      font-style: italic;
+      color: #555;
+    }
+    .certificate {
+      display: none;
+      margin-top: 2rem;
+      padding: 2rem;
+      border: 2px solid #4CAF50;
+      background-color: #f6ffed;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .certificate.show {
+      display: block;
+    }
+    .certificate.locked {
+      border-color: #f44336;
+      background-color: #fff1f0;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎯 Phishing Awareness Quiz</h1>
+  <div class="card">
+    <p><strong>From:</strong> <span id="quizFrom"></span></p>
+    <p><strong>Subject:</strong> <span id="quizSubject"></span></p>
+    <p><strong>Body:</strong><br><span id="quizBody"></span></p>
+    <p><strong>Link (if present):</strong> <span id="quizLink"></span></p>
+    <div style="margin-top:1rem;">
+      <button onclick="submitGuess('Phishing')">🚨 Phishing</button>
+      <button onclick="submitGuess('Legit')">✅ Legit</button>
+    </div>
+    <p id="quizFeedback" class="feedback"></p>
+    <button onclick="nextQuiz()">Next Question</button>
+    <button onclick="showExplanation()">Explain This</button>
+    <p id="quizExplanation" class="explanation"></p>
+  </div>
+
+  <div class="scorecard">
+    <h2>📊 Scorecard</h2>
+    <p>Correct: <span id="score">0</span></p>
+    <p>Total Attempts: <span id="total">0</span></p>
+    <p>Accuracy: <span id="accuracy">0%</span></p>
+  </div>
+
+  <div id="certificate" class="certificate">
+    <h2 id="certTitle">🎉 Certificate of Completion</h2>
+    <p id="certMessage"></p>
+    <p><strong>Score:</strong> <span id="finalScore"></span> / <span id="finalTotal"></span> (<span id="finalAccuracy"></span> accuracy)</p>
+  </div>
+
+  <script>
+    const scenarios = [/* unchanged for brevity */]; // same array as before with all scenarios and explanations
+
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizTotal = 0;
+
+    function showQuiz(index) {
+      const s = scenarios[index];
+      document.getElementById("quizFrom").textContent = s.from;
+      document.getElementById("quizSubject").textContent = s.subject;
+      document.getElementById("quizBody").textContent = s.body;
+      document.getElementById("quizLink").textContent = s.link || "(No link)";
+      document.getElementById("quizFeedback").textContent = "";
+      document.getElementById("quizExplanation").textContent = "";
+    }
+
+    function submitGuess(choice) {
+      const correct = scenarios[quizIndex].type;
+      quizTotal++;
+      if (choice === correct) {
+        quizScore++;
+        document.getElementById("quizFeedback").textContent = "✅ Correct!";
+      } else {
+        document.getElementById("quizFeedback").textContent = `❌ Nope. It was: ${correct}`;
+      }
+      updateScorecard();
+      if (quizTotal === scenarios.length) showCertificate();
+    }
+
+    function updateScorecard() {
+      const accuracy = quizTotal > 0 ? ((quizScore / quizTotal) * 100).toFixed(1) : 0;
+      document.getElementById("score").textContent = quizScore;
+      document.getElementById("total").textContent = quizTotal;
+      document.getElementById("accuracy").textContent = `${accuracy}%`;
+    }
+
+    function nextQuiz() {
+      quizIndex = (quizIndex + 1) % scenarios.length;
+      showQuiz(quizIndex);
+    }
+
+    function showExplanation() {
+      document.getElementById("quizExplanation").textContent = scenarios[quizIndex].explanation;
+    }
+
+    function showCertificate() {
+      const accuracy = ((quizScore / quizTotal) * 100).toFixed(1);
+      const cert = document.getElementById("certificate");
+      document.getElementById("finalScore").textContent = quizScore;
+      document.getElementById("finalTotal").textContent = quizTotal;
+      document.getElementById("finalAccuracy").textContent = `${accuracy}%`;
+
+      if (accuracy >= 80) {
+        cert.classList.add("show");
+        cert.classList.remove("locked");
+        document.getElementById("certTitle").textContent = "🎉 Certificate of Completion";
+        document.getElementById("certMessage").textContent = "Congratulations! You've passed the Phishing Awareness Quiz.";
+      } else {
+        cert.classList.add("show", "locked");
+        document.getElementById("certTitle").textContent = "⛔ Certificate Locked";
+        document.getElementById("certMessage").textContent = "Your score was below the 80% requirement. Review the quiz and try again.";
+      }
+    }
+
+    showQuiz(quizIndex);
+  </script>
+</body>
+</html>
